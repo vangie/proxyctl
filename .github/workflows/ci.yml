@@ -1,0 +1,29 @@
+name: CI
+
+on:
+  push:
+    branches: [main, master]
+  pull_request:
+    branches: [main, master]
+
+jobs:
+  zsh-syntax:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Install zsh
+        run: sudo apt-get update && sudo apt-get install -y zsh
+
+      - name: Check zsh syntax
+        shell: bash
+        run: |
+          set -euo pipefail
+          zsh -n proxyctl.plugin.zsh
+          zsh -n shells/zsh/proxyctl.plugin.zsh
+          for file in shells/zsh/lib/*.zsh; do
+            zsh -n "$file"
+          done
+          zsh -n _proxyctl
+          zsh -n completions/_proxyctl

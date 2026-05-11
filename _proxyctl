@@ -1,0 +1,4 @@
+#compdef proxy
+
+# Oh My Zsh compatibility completion entry.
+source "${0:A:h}/completions/_proxyctl"

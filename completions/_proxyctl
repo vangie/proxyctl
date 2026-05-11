@@ -1,0 +1,76 @@
+#compdef proxy
+
+_proxy() {
+  local state
+
+  _arguments \
+    '1: :->cmd' \
+    '*: :->args'
+
+  case $state in
+    cmd)
+      _values 'command' \
+        'enable[detect and enable proxy, or use explicit URL]' \
+        'disable[disable proxy]' \
+        'status[show proxy state and SSH rules]' \
+        'env[show HTTP environment variables]' \
+        'detect[scan for proxy without enabling]' \
+        'url[print current proxy URL]' \
+        'no-proxy[manage NO_PROXY entries]' \
+        'test[test proxy connectivity]' \
+        'doctor[run proxy diagnostics]' \
+        'ssh[manage SSH proxy rules]'
+      ;;
+    args)
+      case $words[2] in
+        enable)
+          (( CURRENT == 3 )) && _message 'proxy URL, e.g. http://127.0.0.1:7890 or socks5://127.0.0.1:1080'
+          ;;
+        status)
+          (( CURRENT == 3 )) && _values 'option' \
+            '--verbose[show full proxy details]' \
+            '--full[show full proxy details]'
+          ;;
+        no-proxy)
+          if (( CURRENT == 3 )); then
+            _values 'subcommand' \
+              'list[show NO_PROXY entries]' \
+              'add[add a NO_PROXY entry]' \
+              'remove[remove a NO_PROXY entry]' \
+              'reset[restore default NO_PROXY entries]'
+          elif (( CURRENT == 4 )); then
+            case $words[3] in
+              add|remove) _hosts ;;
+            esac
+          fi
+          ;;
+        test)
+          (( CURRENT == 3 )) && _hosts
+          ;;
+        ssh)
+          if (( CURRENT == 3 )); then
+            _values 'subcommand' \
+              'list[list all SSH rules]' \
+              'show[show rule for a host]' \
+              'exclude[direct connect for host]' \
+              'chain[connect via jump host]' \
+              'wrap[custom ProxyCommand with proxy injection]' \
+              'remove[remove custom rule]' \
+              'reset[remove all custom rules]'
+          elif (( CURRENT >= 4 )); then
+            case $words[3] in
+              show|exclude|remove)
+                _hosts ;;
+              chain|wrap)
+                (( CURRENT == 4 )) && _hosts
+                (( CURRENT == 5 )) && [[ $words[3] == chain ]] && _hosts
+                ;;
+            esac
+          fi
+          ;;
+      esac
+      ;;
+  esac
+}
+
+_proxy "$@"
